@@ -1,186 +1,397 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="antialiased">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portafolio de Maximo Quiroga</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <title>Máximo Quiroga | Senior Backend & Cloud Developer</title>
+    
+    <!-- Tailwind para estructura rápida y utilidades de espaciado -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuentes premium: Inter (UI técnica) e Instrument Serif (Elegancia editorial) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Iconos Phosphor (Líneas finas, vectoriales y consistentes) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Three.js para el fondo fluido -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
     <style>
         :root {
-            --color-primario: #3b82f6; 
-            --color-fondo: #f8f9fa; 
-            --color-texto: #212529; 
-            --color-tarjeta: #ffffff;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--color-fondo); color: var(--color-texto); line-height: 1.6; }
-        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
-        section { padding: 60px 0; }
-        h1, h2 { font-weight: 700; margin-bottom: 20px; }
-        h2 { text-align: center; font-size: 2.2em; }
-        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #eee; }
-        .navbar .logo { font-size: 1.5em; font-weight: 700; text-decoration: none; color: var(--color-primario); }
-        .hero { text-align: center; padding: 80px 0; }
-        .hero h1 { font-size: 3em; margin-bottom: 10px; }
-        .hero .subtitulo { font-size: 1.2em; color: #6c757d; margin-bottom: 30px; }
-        .hero .boton-principal { display: inline-block; background-color: var(--color-primario); color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 700; transition: transform 0.2s; }
-        .hero .boton-principal:hover { transform: scale(1.05); }
-
-        .proyectos-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
-            gap: 30px; 
-            margin-top: 40px; 
+            /* Colores de cristal ultra-premium */
+            --glass-bg: rgba(20, 20, 20, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --glass-highlight: rgba(255, 255, 255, 0.15);
         }
 
-        .proyecto-tarjeta { 
-            background-color: var(--color-tarjeta); 
-            border-radius: 8px; 
-            box-shadow: 0 4px 8px rgba(0,0,0,0.05); 
-            overflow: hidden; 
-            transition: transform 0.2s; 
-            display: flex; 
-            flex-direction: column; 
-            height: 100%;
+        body {
+            margin: 0;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            /* Textura de ruido finísimo para matar el banding digital del monitor */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
         }
 
-        .proyecto-tarjeta:hover { transform: translateY(-5px); }
-        .proyecto-tarjeta img { width: 100%; height: 200px; object-fit: cover; }
+        h1, h2, h3, .serif {
+            font-family: 'Instrument Serif', serif;
+            letter-spacing: -0.02em;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- LA TÉCNICA DE TARJETA PREMIUM --- */
+        .glass-card {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border-radius: 16px; /* Menos redondeado para un look más serio y tech */
+            /* Sombra profunda + Sombra interior (inset) para dar grosor milimétrico */
+            box-shadow: 
+                0 24px 40px -10px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.06);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+        }
+
+        /* El truco del borde con gradiente mediante máscaras. Adiós al "border: solid" barato */
+        .glass-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            padding: 1px; /* Grosor del borde */
+            background: linear-gradient(
+                135deg, 
+                var(--glass-highlight) 0%, 
+                var(--glass-border) 25%, 
+                rgba(255,255,255,0) 100%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 30px 50px -10px rgba(0, 0, 0, 0.6),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Efecto linterna (Glow) dinámico controlado por JS */
+        .card-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 60%);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1;
+        }
         
-        .proyecto-tarjeta .info { 
-            padding: 20px; 
-            flex-grow: 1; 
-            display: flex; 
-            flex-direction: column;
+        .glass-card:hover .card-glow {
+            opacity: 1;
         }
 
-        .proyecto-tarjeta h3 { margin-bottom: 10px; }
-        .proyecto-tarjeta p { margin-bottom: 15px; font-size: 0.95em; color: #4b5563; }
-        .proyecto-tarjeta .tag { display: inline-block; background-color: #e9ecef; color: #495057; padding: 4px 8px; border-radius: 4px; font-size: 0.8em; margin-right: 5px; margin-bottom: 5px; }
-        
-        .btn-codigo {
-            display: inline-block;
-            background-color: #24292e;
-            color: white !important;
-            padding: 10px 15px;
+        .card-content {
+            position: relative;
+            z-index: 2; /* Por encima del glow */
+        }
+
+        /* Badges de tecnologías - Discretos y precisos */
+        .tech-badge {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 6px;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.9em;
-            text-align: center;
-            transition: background 0.3s;
-            margin-top: 10px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            color: #a1a1aa; /* Zinc 400 */
+            letter-spacing: 0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
 
-        .btn-codigo:hover {
-            background-color: #444;
-        }
-
-        footer { text-align: center; padding: 40px 0; border-top: 1px solid #eee; }
-        .social-links a { font-size: 1.8em; color: #343a40; margin: 0 15px; transition: color 0.2s; }
-        .social-links a:hover { color: var(--color-primario); }
-        footer p { margin-top: 20px; color: #6c757d; }
+        /* Custom Scrollbar minimalista */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
     </style>
 </head>
-<body>
+<body class="selection:bg-zinc-800 selection:text-white">
 
-    <div class="container">
-        <nav class="navbar">
-            <a href="#" class="logo">Máximo Quiroga</a>
-        </nav>
-    </div>
+    <!-- WebGL Background -->
+    <div id="canvas-container"></div>
 
-    <section id="hero" class="hero">
-        <div class="container">
-            <h1>Hola, soy Máximo Quiroga</h1>
-            <p class="subtitulo">Desarrollador en formación y entusiasta de la tecnología. Creando cosas para la web.</p>
-            <a href="#proyectos" class="boton-principal">Ver mis proyectos</a>
+    <!-- Navegación Flotante -->
+    <nav class="fixed top-0 w-full z-50 p-6 flex justify-between items-center pointer-events-none">
+        <div class="glass-card !rounded-full px-5 py-2.5 flex items-center gap-3 shadow-xl pointer-events-auto">
+            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-xs font-medium text-zinc-300 uppercase tracking-widest">Disponible</span>
         </div>
-    </section>
+        <div class="glass-card !rounded-full px-6 py-2.5 flex gap-8 text-sm text-zinc-400 pointer-events-auto shadow-xl">
+            <a href="#proyectos" class="hover:text-white transition-colors">Proyectos</a>
+            <a href="#stack" class="hover:text-white transition-colors">Infraestructura</a>
+        </div>
+    </nav>
 
-    <section id="proyectos">
-        <div class="container">
-            <h2>Mis Proyectos</h2>
-            <div class="proyectos-grid">
-
-                <div class="proyecto-tarjeta">
-                    <a href="https://mi-analizador.vercel.app/" target="_blank" style="text-decoration: none; color: inherit;">
-                        <img src="Images/cap_de_analizador.png" alt="Analizador">
-                        <div class="info">
-                            <h3>Aplicación de análisis de código</h3>
-                            <p>Un proyecto interactivo que analiza código con el motor GEMINI de Google.</p>
-                            <div class="tags">
-                                <span class="tag">Node.js</span>
-                                <span class="tag">Gemini API</span>
-                                <span class="tag">Vercel</span>
-                            </div>
-                        </div>
-                    </a>
-                    <div style="padding: 0 20px 20px;">
-                        <a href="https://github.com/Maximoquirogaa/Mi_analizador" target="_blank" class="btn-codigo">
-                            <i class="fab fa-github"></i> Ver Código
-                        </a>
-                    </div>
-                </div>
-
-                <div class="proyecto-tarjeta">
-                    <a href="#" style="text-decoration: none; color: inherit;">
-                        <img src="https://via.placeholder.com/400x250" alt="Proyecto">
-                        <div class="info">
-                            <h3>Nombre del Proyecto 1</h3>
-                            <p>Descripción del proyecto y objetivos logrados durante el desarrollo.</p>
-                            <div class="tags">
-                                <span class="tag">HTML</span>
-                                <span class="tag">CSS</span>
-                                <span class="tag">JavaScript</span>
-                            </div>
-                        </div>
-                    </a>
-                    <div style="padding: 0 20px 20px;">
-                        <a href="#" class="btn-codigo">
-                            <i class="fab fa-github"></i> Ver Código
-                        </a>
-                    </div>
-                </div>
-
-                <div class="proyecto-tarjeta">
-                    <a href="https://climaxsounds.netlify.app/" target="_blank" style="text-decoration: none; color: inherit;">
-                        <img src="Images/climaxsounds.png" alt="Climax Sounds">
-                        <div class="info">
-                            <h3>Climax Sounds</h3>
-                            <p>Motor de análisis léxico y recomendación musical para DJs. Mashups perfectos.</p>
-                            <div class="tags">
-                                <span class="tag">Python</span>
-                                <span class="tag">API</span>
-                            </div>
-                        </div>
-                    </a>
-                    <div style="padding: 0 20px 20px;">
-                        <a href="https://github.com/Maximoquirogaa/Climax_Sounds" target="_blank" class="btn-codigo">
-                            <i class="fab fa-github"></i> Ver Código
-                        </a>
-                    </div>
-                </div>
-
+    <!-- Main Content -->
+    <main class="relative z-10 max-w-5xl mx-auto px-6 pt-48 pb-32">
+        
+        <!-- Hero Section -->
+        <header class="mb-32 max-w-3xl">
+            <div class="inline-flex items-center gap-2 mb-8 glass-card !rounded-full px-4 py-1.5 shadow-none">
+                <i class="ph ph-map-pin text-zinc-400"></i>
+                <span class="text-xs text-zinc-400 tracking-widest uppercase font-medium">Mendoza, Argentina</span>
             </div>
-        </div>
-    </section>
-
-    <footer>
-        <div class="container">
-            <h2>Hablemos</h2>
-            <p>Puedes encontrarme en mis redes o enviarme un correo a maximoquirogajc@gmail.com</p>
-            <div class="social-links">
-                <a href="https://github.com/Maximoquirogaa" target="_blank"><i class="fab fa-github"></i></a>
-                <a href="https://www.linkedin.com/in/m%C3%A1ximo-quiroga-03325b39a/" target="_blank"><i class="fab fa-linkedin"></i></a>
-                <a href="https://www.instagram.com/maximo.quirogaa/" target="_blank"><i class="fab fa-instagram"></i></a>
+            <h1 class="text-6xl md:text-8xl font-normal leading-none mb-8 text-zinc-100">
+                Ingeniería sólida.<br>
+                <span class="text-zinc-600">Diseño invisible.</span>
+            </h1>
+            <p class="text-lg md:text-xl text-zinc-400 leading-relaxed font-light max-w-2xl mb-12">
+                Soy <strong class="text-white font-medium">Máximo Quiroga</strong>, estudiante en la UTN y Senior Backend & Cloud Developer. Construyo arquitecturas escalables, bases de datos robustas y ecosistemas eficientes.
+            </p>
+            <div class="flex gap-4">
+                <a href="https://maximoquiroga.me" target="_blank" class="glass-card px-8 py-4 flex items-center gap-3 hover:text-white text-zinc-300 transition-all">
+                    <i class="ph ph-terminal-window text-xl"></i>
+                    <span class="font-medium text-sm tracking-wide">maximoquiroga.me</span>
+                </a>
             </div>
-            <p>&copy; 2026 Máximo Quiroga. Todos los derechos reservados.</p>
-        </div>
-    </footer>
+        </header>
+
+        <!-- Projects Section -->
+        <section id="proyectos" class="mb-32">
+            <h2 class="text-4xl mb-12 text-zinc-100">Proyectos Destacados</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Project 1: Climax Sounds -->
+                <article class="glass-card p-8 group relative overflow-hidden card-hover-effect">
+                    <div class="card-glow"></div>
+                    <div class="card-content flex flex-col h-full">
+                        <div class="flex justify-between items-start mb-12">
+                            <div class="w-12 h-12 rounded-lg bg-zinc-900/50 flex items-center justify-center border border-zinc-800 shadow-inner">
+                                <i class="ph ph-wave-form text-2xl text-zinc-300"></i>
+                            </div>
+                            <a href="#" class="text-zinc-600 group-hover:text-white transition-colors">
+                                <i class="ph ph-arrow-up-right text-xl"></i>
+                            </a>
+                        </div>
+                        <h3 class="text-2xl mb-3 text-zinc-100">Climax Sounds</h3>
+                        <p class="text-sm text-zinc-400 mb-8 font-light leading-relaxed flex-grow">
+                            Herramienta profesional para DJs. Detección de BPM y análisis de frecuencias de audio integrado en un entorno web de alto rendimiento.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mt-auto">
+                            <span class="tech-badge"><i class="ph-fill ph-file-code"></i> Python</span>
+                            <span class="tech-badge"><i class="ph-fill ph-database"></i> SQLAlchemy</span>
+                            <span class="tech-badge"><i class="ph-fill ph-atom"></i> Next.js</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 2: Vinoteca Astringencia -->
+                <article class="glass-card p-8 group relative overflow-hidden card-hover-effect">
+                    <div class="card-glow"></div>
+                    <div class="card-content flex flex-col h-full">
+                        <div class="flex justify-between items-start mb-12">
+                            <div class="w-12 h-12 rounded-lg bg-zinc-900/50 flex items-center justify-center border border-zinc-800 shadow-inner">
+                                <i class="ph ph-wine text-2xl text-zinc-300"></i>
+                            </div>
+                            <a href="#" class="text-zinc-600 group-hover:text-white transition-colors">
+                                <i class="ph ph-arrow-up-right text-xl"></i>
+                            </a>
+                        </div>
+                        <h3 class="text-2xl mb-3 text-zinc-100">Vinoteca Astringencia</h3>
+                        <p class="text-sm text-zinc-400 mb-8 font-light leading-relaxed flex-grow">
+                            Plataforma E-commerce optimizada para SEO local. Integración completa con Tiendanube, tipografías personalizadas y gestión de assets en Cloudinary.
+                        </p>
+                        <div class="flex flex-wrap gap-2 mt-auto">
+                            <span class="tech-badge"><i class="ph-fill ph-storefront"></i> Tiendanube</span>
+                            <span class="tech-badge"><i class="ph-fill ph-cloud"></i> Cloudinary</span>
+                            <span class="tech-badge"><i class="ph-fill ph-magnifying-glass"></i> SEO</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Project 3 (Full width): Mi Analizador AI -->
+                <article class="glass-card p-8 md:col-span-2 group relative overflow-hidden card-hover-effect">
+                    <div class="card-glow"></div>
+                    <div class="card-content md:flex gap-12 items-center">
+                        <div class="flex-1">
+                            <div class="w-12 h-12 rounded-lg bg-zinc-900/50 flex items-center justify-center border border-zinc-800 shadow-inner mb-10">
+                                <i class="ph ph-cpu text-2xl text-zinc-300"></i>
+                            </div>
+                            <h3 class="text-2xl mb-3 text-zinc-100">Mi Analizador AI</h3>
+                            <p class="text-sm text-zinc-400 mb-8 font-light leading-relaxed max-w-xl">
+                                Aplicación web interactiva para el análisis de código automatizado. Utiliza la API de Google Gemini para revisar, depurar y sugerir mejoras arquitectónicas en repositorios.
+                            </p>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="tech-badge"><i class="ph-fill ph-brain"></i> Gemini API</span>
+                                <span class="tech-badge"><i class="ph-fill ph-hexagon"></i> Node.js</span>
+                                <span class="tech-badge"><i class="ph-fill ph-triangle"></i> Vercel</span>
+                            </div>
+                        </div>
+                        <!-- Decoración abstracta de código -->
+                        <div class="hidden md:flex flex-1 justify-end items-center opacity-30 select-none">
+                           <pre class="font-mono text-[11px] text-zinc-400 leading-relaxed border border-zinc-800/50 rounded-lg p-6 bg-black/20">
+<span class="text-zinc-600">import</span> { GoogleGenerativeAI } <span class="text-zinc-600">from</span> "@google/genai";
+
+<span class="text-zinc-600">const</span> ai = <span class="text-zinc-600">new</span> GoogleGenerativeAI(process.env.API_KEY);
+<span class="text-zinc-600">const</span> model = ai.getGenerativeModel({ 
+    model: "gemini-pro" 
+});
+
+<span class="text-zinc-600">export async function</span> analyzeCode(ast) {
+    <span class="text-zinc-600">const</span> prompt = `Analyze this architecture:\n${ast}`;
+    <span class="text-zinc-600">return await</span> model.generateContent(prompt);
+}
+                           </pre>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Stack Section -->
+        <section id="stack" class="mb-20">
+            <h2 class="text-4xl mb-12 text-zinc-100">Infraestructura & Stack</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="glass-card p-8 flex flex-col items-center justify-center gap-4 hover:bg-white/5 transition-colors">
+                    <i class="ph ph-file-sql text-4xl text-zinc-500"></i>
+                    <span class="text-xs font-medium tracking-wide text-zinc-300">POSTGRESQL</span>
+                </div>
+                <div class="glass-card p-8 flex flex-col items-center justify-center gap-4 hover:bg-white/5 transition-colors">
+                    <i class="ph ph-coffee text-4xl text-zinc-500"></i>
+                    <span class="text-xs font-medium tracking-wide text-zinc-300">JAVA / SPRING</span>
+                </div>
+                <div class="glass-card p-8 flex flex-col items-center justify-center gap-4 hover:bg-white/5 transition-colors">
+                    <i class="ph ph-file-py text-4xl text-zinc-500"></i>
+                    <span class="text-xs font-medium tracking-wide text-zinc-300">PYTHON / FASTAPI</span>
+                </div>
+                <div class="glass-card p-8 flex flex-col items-center justify-center gap-4 hover:bg-white/5 transition-colors">
+                    <i class="ph ph-docker-logo text-4xl text-zinc-500"></i>
+                    <span class="text-xs font-medium tracking-wide text-zinc-300">DOCKER</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script>
+        // 1. Efecto Linterna Dinámico en las Tarjetas
+        document.querySelectorAll('.card-hover-effect').forEach(card => {
+            const glow = card.querySelector('.card-glow');
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left - (glow.offsetWidth / 2);
+                const y = e.clientY - rect.top - (glow.offsetHeight / 2);
+                glow.style.transform = `translate(${x}px, ${y}px)`;
+            });
+        });
+
+        // 2. Fondo WebGL Sutil y Oscuro
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // Optimización de rendimiento
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const geometry = new THREE.SphereGeometry(2, 64, 64);
+        
+        // Materiales extremadamente sutiles
+        const getMaterial = (hexColor) => new THREE.MeshStandardMaterial({ 
+            color: hexColor, 
+            roughness: 0.9, 
+            metalness: 0.1, 
+            transparent: true, 
+            opacity: 0.08, // Muy baja opacidad para no distraer
+            depthWrite: false
+        });
+
+        const orb1 = new THREE.Mesh(geometry, getMaterial(0x3b82f6)); // Azul sutil
+        const orb2 = new THREE.Mesh(geometry, getMaterial(0x8b5cf6)); // Púrpura sutil
+        const orb3 = new THREE.Mesh(geometry, getMaterial(0x10b981)); // Esmeralda sutil
+
+        orb1.position.set(-4, 1, -5);
+        orb2.position.set(4, 3, -8);
+        orb3.position.set(1, -3, -6);
+        
+        orb1.scale.set(1.5, 1.5, 1.5);
+        orb2.scale.set(2, 2, 2);
+        orb3.scale.set(2.5, 2.5, 2.5);
+
+        scene.add(orb1, orb2, orb3);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0xffffff, 1, 100);
+        pointLight.position.set(0, 0, 5);
+        scene.add(pointLight);
+
+        camera.position.z = 3;
+
+        let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX - windowHalfX) * 0.0005;
+            mouseY = (event.clientY - windowHalfY) * 0.0005;
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            // Movimiento muy lento y orgánico
+            orb1.position.y = 1 + Math.sin(t * 0.2) * 1;
+            orb1.position.x = -4 + Math.cos(t * 0.15) * 1;
+            
+            orb2.position.y = 3 + Math.sin(t * 0.1) * 1.5;
+            orb2.position.x = 4 + Math.cos(t * 0.25) * 1;
+
+            orb3.position.x = 1 + Math.sin(t * 0.15) * 2;
+            orb3.position.z = -6 + Math.cos(t * 0.1) * 1;
+
+            targetX = mouseX * 1.5;
+            targetY = mouseY * 1.5;
+            
+            camera.position.x += (targetX - camera.position.x) * 0.03;
+            camera.position.y += (-targetY - camera.position.y) * 0.03;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
 </body>
 </html>
